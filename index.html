@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel CMD - Acesso Restrito</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a0000 0%, #330000 50%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.15) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, transparent 0%, rgba(220, 38, 38, 0.05) 50%, transparent 100%);
+            animation: pulse-bg 4s ease-in-out infinite;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        @keyframes pulse-bg {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .login-box {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 50px 40px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 50px rgba(220, 38, 38, 0.3);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lock-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .lock-icon svg {
+            width: 40px;
+            height: 40px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(220, 38, 38, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        input:focus {
+            background: rgba(0, 0, 0, 0.7);
+            border-color: rgba(220, 38, 38, 0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(220, 38, 38, 0.4);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .toggle-password:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .toggle-password svg {
+            width: 22px;
+            height: 22px;
+            stroke: rgba(220, 38, 38, 0.8);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(220, 38, 38, 0.5);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(220, 38, 38, 0.7);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.3);
+            border: 2px solid rgba(239, 68, 68, 0.6);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .loading {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .dashboard {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 50px rgba(220, 38, 38, 0.3);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            overflow: hidden;
+            max-width: 1000px;
+            width: 90%;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #dc2626 0%, #7f1d1d 100%);
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dashboard-title svg {
+            width: 35px;
+            height: 35px;
+            stroke: white;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .logout-btn {
+            padding: 12px 25px;
+            background: rgba(239, 68, 68, 0.8);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 1);
+            transform: scale(1.05);
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-bottom: 3px solid #dc2626;
+        }
+
+        .tab svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.2);
+            border: 2px solid rgba(59, 130, 246, 0.4);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .info-box.warning {
+            background: rgba(251, 146, 60, 0.2);
+            border-color: rgba(251, 146, 60, 0.4);
+        }
+
+        .info-box.danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .info-box svg {
+            width: 28px;
+            height: 28px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            flex-shrink: 0;
+        }
+
+        .code-box {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.05), transparent);
+        }
+
+        code {
+            color: #4ade80;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            display: block;
+        }
+
+        .code-box.danger code {
+            color: #f87171;
+        }
+
+        .code-box.warning code {
+            color: #fbbf24;
+        }
+
+        h2 {
+            margin: 30px 0 15px;
+            font-size: 24px;
+        }
+
+        h3 {
+            margin: 25px 0 15px;
+            font-size: 20px;
+        }
+
+        p, li {
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+        }
+
+        .variations {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .variation-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .variation-item code {
+            font-size: 14px;
+            color: #4ade80;
+        }
+
+        .variation-item p {
+            margin-top: 8px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li::before {
+            content: "•";
+            color: #dc2626;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="loginContainer">
+        <div class="login-box">
+            <div class="lock-icon">
+                <svg viewBox="0 0 24 24">
+                    <rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <h1>Painel CMD</h1>
+            <p class="subtitle">Acesso Restrito</p>
+            
+            <div id="errorMessage" class="error hidden"></div>
+            
+            <div class="input-group">
+                <label>Senha de Acesso</label>
+                <div class="password-wrapper">
+                    <input type="password" id="passwordInput" placeholder="Digite a senha">
+                    <button class="toggle-password" type="button" onclick="togglePassword()">
+                        <svg id="eyeIcon" viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="handleLogin()">Entrar</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="loadingContainer">
+        <div class="loading">
+            <div class="spinner"></div>
+            <h2>Carregando...</h2>
+            <p class="subtitle">Acessando o sistema</p>
+        </div>
+    </div>
+
+    <div class="dashboard hidden" id="dashboardContainer">
+        <div class="dashboard-header">
+            <div class="dashboard-title">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="4 17 10 11 14 15 20 9"/>
+                    <polyline points="20 9 20 13"/>
+                    <polyline points="20 9 16 9"/>
+                </svg>
+                <h1>Comandos CMD</h1>
+            </div>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('loop')">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="16 18 22 12 16 6"/>
+                    <polyline points="8 6 2 12 8 18"/>
+                </svg>
+                Loop de Números
+            </button>
+            <button class="tab" onclick="showTab('shutdown')">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                Shutdown
+            </button>
+            <button class="tab" onclick="showTab('blockinput')">
+                <svg viewBox="0 0 24 24">
+                    <rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Block Input
+            </button>
+        </div>
+
+        <div class="content">
+            <div id="loopContent" class="tab-content active">
+                <div class="info-box">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">Comando de Loop</h3>
+                        <p>Este comando cria um loop que imprime números sequenciais no terminal.</p>
+                    </div>
+                </div>
+
+                <h2>Comando:</h2>
+                <div class="code-box">
+                    <code>for /l %a in (1,1,1000000) do echo %a</code>
+                </div>
+
+                <h3>Explicação:</h3>
+                <ul>
+                    <li><strong>for /l</strong> - Inicia um loop numérico</li>
+                    <li><strong>%a</strong> - Variável que armazena o valor atual</li>
+                    <li><strong>(1,1,1000000)</strong> - Começa em 1, incrementa de 1 em 1, até 1.000.000</li>
+                    <li><strong>do echo %a</strong> - Exibe o valor atual da variável</li>
+                </ul>
+
+                <div class="info-box warning">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">⚠️ Observação</h3>
+                        <p>Este comando irá imprimir 1 milhão de linhas no console, o que pode levar tempo e consumir recursos.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="shutdownContent" class="tab-content">
+                <div class="info-box danger">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">Comando Perigoso</h3>
+                        <p>Este comando desliga o computador imediatamente. Use com cuidado!</p>
+                    </div>
+                </div>
+
+                <h2>Comando:</h2>
+                <div class="code-box danger">
+                    <code>shutdown /s /t 0</code>
+                </div>
+
+                <h3>Explicação:</h3>
+                <ul>
+                    <li><strong>shutdown</strong> - Comando para desligar/reiniciar o sistema</li>
+                    <li><strong>/s</strong> - Parâmetro que indica "shutdown" (desligar)</li>
+                    <li><strong>/t 0</strong> - Tempo de espera em segundos (0 = imediato)</li>
+                </ul>
+
+                <h3>Variações úteis:</h3>
+                <div class="variations">
+                    <div class="variation-item">
+                        <code>shutdown /r /t 0</code>
+                        <p>Reinicia o computador imediatamente</p>
+                    </div>
+                    <div class="variation-item">
+                        <code>shutdown /s /t 60</code>
+                        <p>Desliga após 60 segundos (1 minuto)</p>
+                    </div>
+                    <div class="variation-item">
+                        <code>shutdown /s /t 3000</code>
+                        <p>Desliga após 3000 segundos (50 minutos)</p>
+                    </div>
+                    <div class="variation-item">
+                        <code>shutdown /a</code>
+                        <p>Cancela um desligamento agendado</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">💡 Como calcular o tempo</h3>
+                        <p><strong>O parâmetro /t trabalha com segundos!</strong></p>
+                        <p>Para converter minutos em segundos: <strong>minutos × 60 = segundos</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li>10 minutos = 10 × 60 = <strong>600 segundos</strong></li>
+                            <li>30 minutos = 30 × 60 = <strong>1800 segundos</strong></li>
+                            <li>50 minutos = 50 × 60 = <strong>3000 segundos</strong></li>
+                            <li>1 hora = 60 × 60 = <strong>3600 segundos</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-box danger">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">⚠️ ATENÇÃO</h3>
+                        <p>Executar este comando desligará seu computador imediatamente sem salvar arquivos abertos. Certifique-se de salvar tudo antes de usar!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="blockinputContent" class="tab-content">
+                <div class="info-box warning">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">Comando de Bloqueio</h3>
+                        <p>Este comando bloqueia a entrada do teclado e mouse.</p>
+                    </div>
+                </div>
+
+                <h2>Comando:</h2>
+                <div class="code-box warning">
+                    <code>blockinput 1</code>
+                </div>
+
+                <h3>Explicação:</h3>
+                <ul>
+                    <li><strong>blockinput</strong> - Comando para bloquear entrada de usuário</li>
+                    <li><strong>1</strong> - Ativa o bloqueio (1 = bloquear, 0 = desbloquear)</li>
+                </ul>
+
+                <h3>O que faz:</h3>
+                <ul>
+                    <li>Bloqueia todas as entradas do teclado</li>
+                    <li>Bloqueia todas as entradas do mouse</li>
+                    <li>Impede que o usuário interaja com o computador</li>
+                    <li>Usado para prevenir interrupções durante processos automatizados</li>
+                </ul>
+
+                <h3>Para desbloquear:</h3>
+                <div class="variation-item">
+                    <code>blockinput 0</code>
+                    <p>Desbloqueia o teclado e mouse</p>
+                </div>
+
+                <div class="info-box danger">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <div>
+                        <h3 style="margin-top: 0;">⚠️ CUIDADO</h3>
+                        <p>Este comando pode deixar seu sistema inacessível! Certifique-se de ter uma forma de desbloquear (como um script automatizado) antes de usar. Requer privilégios de administrador.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const correctPassword = 'hackscmd';
+
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+
+        function handleLogin() {
+            const password = document.getElementById('passwordInput').value;
+            const errorMessage = document.getElementById('errorMessage');
+
+            if (password === correctPassword) {
+                errorMessage.classList.add('hidden');
+                document.getElementById('loginContainer').classList.add('hidden');
+                document.getElementById('loadingContainer').classList.remove('hidden');
+
+                setTimeout(() => {
+                    document.getElementById('loadingContainer').classList.add('hidden');
+                    document.getElementById('dashboardContainer').classList.remove('hidden');
+                }, 2000);
+            } else {
+                errorMessage.textContent = 'Senha incorreta!';
+                errorMessage.classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            document.getElementById('dashboardContainer').classList.add('hidden');
+            document.getElementById('loginContainer').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordInput').type = 'password';
+        }
+
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+
+            event.target.closest('.tab').classList.add('active');
+            document.getElementById(tabName + 'Content').classList.add('active');
+        }
+    </script>
+</body>
+</html>
